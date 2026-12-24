@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Resume Analyzer — CareerPath AI{% endblock %}
+{% block content %}
+<div class="mb-4">
+  <h3 class="fw-bold mb-0">Resume Analyzer</h3>
+  <p class="text-muted small mb-0">Upload a text-based PDF resume (max 5 MB) to extract skills and calculate your Resume Completeness Score.</p>
+</div>
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="cp-card p-4">
+      <h5 class="fw-bold mb-3">Upload Resume (PDF)</h5>
+      <form method="post" enctype="multipart/form-data">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="mb-3"><input type="file" name="resume" accept=".pdf,application/pdf" class="form-control" required><div class="form-text">Only valid PDF documents up to 5 MB.</div></div>
+        <button type="submit" class="btn btn-primary w-100"><i class="bi bi-upload me-1"></i>Upload &amp; Analyze</button>
+      </form>
+      {% if profile and profile.resume_original_name %}
+      <div class="mt-3 p-3 bg-light rounded-3 small">
+        <div><strong>Last Uploaded:</strong> {{ profile.resume_original_name }}</div>
+        <div><strong>Saved Score:</strong> {{ profile.resume_score }}/100</div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+  <div class="col-lg-7">
+    {% if analysis %}
+    <div class="cp-card p-4 mb-4">
+      <div class="d-flex flex-wrap align-items-center gap-4 mb-4">
+        <div class="score-circle flex-shrink-0"><span class="score-num">{{ analysis.score }}</span><small class="text-muted">/ 100</small></div>
+        <div class="flex-grow-1">
+          <h5 class="fw-bold mb-2">Resume Score Breakdown</h5>
+          {% for item in analysis.breakdown %}
+            <div class="d-flex justify-content-between small mb-1"><span>{{ item.label }}</span><span class="fw-semibold">{{ item.score }} / {{ item.max }}</span></div>
+            <div class="progress mb-2" style="height:7px;"><div class="progress-bar bg-primary" style="width: {{ (item.score / item.max * 100)|round }}%"></div></div>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="small text-muted">
+        <strong>Detected:</strong> {{ analysis.word_count }} words &bull;
+        Email: {{ 'Yes' if analysis.emails else 'No' }} &bull;
+        Phone: {{ 'Yes' if analysis.phones else 'No' }} &bull;
+        GitHub/LinkedIn: {{ 'Yes' if analysis.has_profile_link else 'No' }} &bull;
+        Education: {{ 'Yes' if analysis.education_detected else 'No' }}
+      </div>
+      {% if analysis.tips %}
+      <div class="alert alert-info mt-3 mb-0 small"><strong>Improvement Tips:</strong><ul class="mb-0 mt-1">{% for tip in analysis.tips %}<li>{{ tip }}</li>{% endfor %}</ul></div>
+      {% endif %}
+    </div>
+    <div class="cp-card p-4">
+      <h5 class="fw-bold mb-2">Extracted Skills ({{ analysis.matched_skills|length }})</h5>
+      <p class="text-muted small mb-3">Uncheck any false positives, then confirm to merge them into your profile.</p>
+      <form method="post" action="{{ url_for('resume.apply_extracted_skills') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="row g-2 mb-3">
+          {% for sk in analysis.matched_skills %}
+          <div class="col-sm-6 col-md-4"><label class="border rounded-3 px-2 py-1 d-flex align-items-center gap-2 small bg-light"><input class="form-check-input mt-0" type="checkbox" name="skill_ids" value="{{ sk.id }}" checked><span>{{ sk.name }}</span>{% if sk.id in existing_skill_ids %}<span class="badge bg-secondary ms-auto">Saved</span>{% endif %}</label></div>
+          {% else %}<p class="text-muted small">No catalog skills matched.</p>{% endfor %}
+        </div>
+        {% if analysis.matched_skills %}
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+          <select name="default_proficiency" class="form-select form-select-sm w-auto">
+            <option value="beginner">Default: Beginner</option>
+            <option value="intermediate" selected>Default: Intermediate</option>
+            <option value="advanced">Default: Advanced</option>
+          </select>
+          <button type="submit" class="btn btn-success btn-sm"><i class="bi bi-check2-circle me-1"></i>Sync Selected Skills to Profile</button>
+        </div>
+        {% endif %}
+      </form>
+    </div>
+    {% else %}
+    <div class="cp-card p-5 text-center text-muted"><i class="bi bi-file-earmark-text fs-1 d-block mb-2 opacity-50"></i>Upload your PDF resume on the left to inspect extracted skills and your completeness score.</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

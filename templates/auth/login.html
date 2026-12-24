@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Login — CareerPath AI{% endblock %}
+{% block content %}
+<div class="row justify-content-center my-4">
+  <div class="col-md-8 col-lg-5">
+    <div class="cp-card p-4 p-md-5">
+      <h3 class="fw-bold mb-1">Welcome Back</h3>
+      <p class="text-muted small mb-4">Log in to access your CareerPath AI dashboard.</p>
+      <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="mb-3"><label class="form-label fw-medium">Email Address</label><input type="email" name="email" class="form-control" required></div>
+        <div class="mb-4"><label class="form-label fw-medium">Password</label><input type="password" name="password" class="form-control" required></div>
+        <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">Login</button>
+      </form>
+      <p class="text-center text-muted small mt-3 mb-0">New here? <a href="{{ url_for('auth.register') }}">Create a student account</a></p>
+    </div>
+  </div>
+</div>
+{% endblock %}

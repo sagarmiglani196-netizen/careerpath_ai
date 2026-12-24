@@ -1,0 +1,24 @@
+{
+  "model": "RandomForestClassifier",
+  "train_samples": 1728,
+  "test_samples": 432,
+  "num_classes": 12,
+  "accuracy": 0.9653,
+  "precision_macro": 0.9663,
+  "recall_macro": 0.9653,
+  "f1_macro": 0.9654,
+  "model_comparison_cv": {
+    "Decision Tree": {
+      "cv_mean_accuracy": 0.8513,
+      "cv_std": 0.0248
+    },
+    "Logistic Regression": {
+      "cv_mean_accuracy": 0.9855,
+      "cv_std": 0.0061
+    },
+    "Random Forest": {
+      "cv_mean_accuracy": 0.9624,
+      "cv_std": 0.0092
+    }
+  }
+}

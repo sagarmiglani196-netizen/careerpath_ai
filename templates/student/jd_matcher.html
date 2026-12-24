@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Job Description Matcher — CareerPath AI{% endblock %}
+{% block content %}
+<div class="mb-4"><h3 class="fw-bold mb-0">Job Description Matcher</h3><p class="text-muted small mb-0">Paste any job description to check which required skills you already have and which ones are missing.</p></div>
+<div class="row g-4">
+  <div class="col-lg-6"><div class="cp-card p-4">
+    <form method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label class="form-label fw-medium">Paste Job Description</label>
+      <textarea name="jd_text" rows="10" class="form-control mb-3" placeholder="Looking for a Data Analyst with Python, SQL, Excel, Power BI, Statistics...">{{ jd_text }}</textarea>
+      <button type="submit" class="btn btn-primary w-100"><i class="bi bi-search me-1"></i>Match Against My Skills</button>
+    </form>
+  </div></div>
+  <div class="col-lg-6">
+    {% if result %}
+    <div class="cp-card p-4 h-100">
+      <div class="d-flex align-items-center gap-3 mb-4"><div class="score-circle flex-shrink-0"><span class="score-num">{{ "%.0f"|format(result.score) }}%</span><small class="text-muted">Match</small></div><div><h5 class="fw-bold mb-1">JD Skill Match Summary</h5><p class="text-muted small mb-0">Detected {{ result.total_found }} catalog skill(s).</p></div></div>
+      <h6 class="fw-bold text-success">You Have ({{ result.matched|length }})</h6>
+      <div class="d-flex flex-wrap gap-1 mb-3">{% for s in result.matched %}<span class="badge bg-success">{{ s.name }}</span>{% else %}<span class="text-muted small">None matched</span>{% endfor %}</div>
+      <h6 class="fw-bold text-danger">Missing from Your Profile ({{ result.missing|length }})</h6>
+      <div class="d-flex flex-wrap gap-1">{% for m in result.missing %}<span class="badge bg-danger-subtle text-danger border">{{ m.name }}</span>{% else %}<span class="text-success small">Great — you match every detected skill!</span>{% endfor %}</div>
+    </div>
+    {% else %}
+    <div class="cp-card p-5 text-center text-muted h-100 d-flex flex-column justify-content-center"><i class="bi bi-clipboard2-check fs-1 d-block mb-2 opacity-50"></i>Paste a job description and run the matcher to see your overlap score.</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,110 @@
+:root {
+  --cp-primary: #4f46e5;
+  --cp-primary-dark: #3730a3;
+  --cp-bg: #f5f7fb;
+  --cp-surface: #ffffff;
+  --cp-text: #1f2937;
+  --cp-muted: #6b7280;
+  --cp-border: #e5e7eb;
+}
+
+body {
+  background-color: var(--cp-bg);
+  color: var(--cp-text);
+  font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  min-height: 100vh;
+}
+
+.navbar-brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #4f46e5, #6366f1);
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.cp-card {
+  background: var(--cp-surface);
+  border: 1px solid var(--cp-border);
+  border-radius: 14px;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+}
+
+.cp-kpi-value {
+  font-size: 1.85rem;
+  font-weight: 700;
+  color: var(--cp-primary-dark);
+  line-height: 1.1;
+}
+
+.cp-sidebar {
+  width: 240px;
+  min-height: calc(100vh - 60px);
+  background: var(--cp-surface);
+  border-right: 1px solid var(--cp-border);
+}
+
+.cp-sidebar .nav-link {
+  color: #374151;
+  border-radius: 8px;
+  padding: 0.55rem 0.85rem;
+  margin-bottom: 2px;
+  font-weight: 500;
+  font-size: 0.92rem;
+}
+
+.cp-sidebar .nav-link:hover,
+.cp-sidebar .nav-link.active {
+  background-color: #eef2ff;
+  color: var(--cp-primary-dark);
+}
+
+.cp-hero {
+  background: linear-gradient(135deg, #312e81 0%, #4f46e5 60%, #6366f1 100%);
+  color: #fff;
+  border-radius: 20px;
+}
+
+.btn-primary { background-color: var(--cp-primary); border-color: var(--cp-primary); }
+.btn-primary:hover { background-color: var(--cp-primary-dark); border-color: var(--cp-primary-dark); }
+
+.skill-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.38rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.84rem;
+  font-weight: 500;
+  background: #eef2ff;
+  color: #312e81;
+  border: 1px solid #c7d2fe;
+}
+
+.score-circle {
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  background: #eef2ff;
+  border: 8px solid var(--cp-primary);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.score-circle .score-num {
+  font-size: 1.9rem;
+  font-weight: 700;
+  color: var(--cp-primary-dark);
+  line-height: 1;
+}
+
+@media (max-width: 991.98px) {
+  .cp-sidebar { width: 100%; min-height: auto; border-right: none; border-bottom: 1px solid var(--cp-border); }
+}

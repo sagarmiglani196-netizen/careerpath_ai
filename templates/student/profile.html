@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}Profile & Skills — CareerPath AI{% endblock %}
+{% block content %}
+<div class="mb-4">
+  <h3 class="fw-bold mb-0">Profile &amp; Skills</h3>
+  <p class="text-muted small mb-0">Keep your education, domain preference, and skill list accurate for better ML predictions.</p>
+</div>
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="cp-card p-4">
+      <h5 class="fw-bold mb-3">Academic &amp; Career Profile</h5>
+      <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label small fw-medium">Education / Degree</label>
+            <input type="text" name="degree" class="form-control" value="{{ profile.education if profile and profile.education else 'BCA' }}">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-medium">Branch / Specialization</label>
+            <input type="text" name="branch" class="form-control" value="{{ profile.branch if profile and profile.branch else 'Computer Applications' }}">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-medium">Graduation Year</label>
+            <input type="number" name="graduation_year" min="2015" max="2035" class="form-control" value="{{ profile.graduation_year if profile and profile.graduation_year else '' }}">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-medium">CGPA (0–10)</label>
+            <input type="number" name="cgpa" step="0.01" min="0" max="10" class="form-control" value="{{ profile.cgpa if profile and profile.cgpa else '' }}">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-medium">Experience</label>
+            <select name="experience_level" class="form-select">
+              {% for lvl in ['fresher', 'internship', 'junior'] %}
+                <option value="{{ lvl }}" {% if profile and profile.experience_level == lvl %}selected{% endif %}>{{ lvl|title }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-12">
+            <label class="form-label small fw-medium">Preferred Domain</label>
+            <select name="preferred_domain" class="form-select">
+              <option value="">-- Select domain --</option>
+              {% for d in domains %}
+                <option value="{{ d }}" {% if profile and profile.preferred_domain == d %}selected{% endif %}>{{ d }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-12">
+            <label class="form-label small fw-medium">Interests / Career Keywords</label>
+            <input type="text" name="interests" class="form-control" placeholder="e.g. analytics dashboards python backend web design" value="{{ profile.interests if profile and profile.interests else '' }}">
+          </div>
+          <div class="col-12">
+            <label class="form-label small fw-medium">Short Bio</label>
+            <textarea name="bio" rows="2" class="form-control">{{ profile.bio if profile and profile.bio else '' }}</textarea>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary mt-3"><i class="bi bi-save me-1"></i>Save Profile</button>
+      </form>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="cp-card p-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold mb-0">My Skills</h5>
+        <span id="skillCountBadge" class="badge bg-primary">{{ my_skills|length }} skill{{ '' if my_skills|length == 1 else 's' }}</span>
+      </div>
+      <form id="addSkillForm" class="row g-2 mb-4">
+        <div class="col-md-6">
+          <select id="skillSelect" class="form-select" required>
+            <option value="">Select skill...</option>
+            {% for s in all_skills %}<option value="{{ s.id }}">{{ s.name }} ({{ (s.category or 'tool').replace('_', ' ')|title }})</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-md-4">
+          <select id="proficiencySelect" class="form-select">
+            <option value="beginner">Beginner</option>
+            <option value="intermediate" selected>Intermediate</option>
+            <option value="advanced">Advanced</option>
+          </select>
+        </div>
+        <div class="col-md-2"><button type="submit" class="btn btn-primary w-100">Add</button></div>
+      </form>
+      <div id="studentSkillsList" class="d-flex flex-wrap gap-2">
+        {% if my_skills %}
+          {% for sk in my_skills %}
+            <span class="skill-chip" data-skill-id="{{ sk.id }}">
+              <span>{{ sk.name }}</span>
+              <span class="badge bg-white text-dark border text-capitalize skill-level">{{ sk.proficiency }}</span>
+              <button type="button" class="btn-close remove-skill-btn" style="font-size:0.65rem;" aria-label="Remove" data-skill-id="{{ sk.id }}"></button>
+            </span>
+          {% endfor %}
+        {% else %}
+          <p id="noSkillsNotice" class="text-muted small mb-0">No skills added yet. Add skills above or extract them from your PDF resume.</p>
+        {% endif %}
+      </div>
+      <hr class="my-4">
+      <form method="post" action="{{ url_for('career.generate_recommendations') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-outline-primary w-100"><i class="bi bi-stars me-1"></i>Generate Career Recommendations</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/skills.js') }}"></script>{% endblock %}

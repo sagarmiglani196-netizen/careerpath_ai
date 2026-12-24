@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Student Dashboard — CareerPath AI{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h3 class="fw-bold mb-0">Hello, {{ current_user_name }}</h3>
+    <p class="text-muted small mb-0">Your career readiness overview and next recommended actions.</p>
+  </div>
+  <form method="post" action="{{ url_for('career.generate_recommendations') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit" class="btn btn-primary"><i class="bi bi-stars me-1"></i>Generate Recommendations</button>
+  </form>
+</div>
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3"><div class="cp-card p-3"><div class="text-muted small mb-1">Top Career Match</div><div class="cp-kpi-value">{{ kpis.top_match }}%</div><div class="small text-muted mt-1">{{ top_recs[0].title if top_recs else 'Run ML matcher' }}</div></div></div>
+  <div class="col-sm-6 col-xl-3"><div class="cp-card p-3"><div class="text-muted small mb-1">Skill Coverage</div><div class="cp-kpi-value">{{ kpis.readiness }}%</div><div class="small text-muted mt-1">{{ kpis.skills_count }} skills saved</div></div></div>
+  <div class="col-sm-6 col-xl-3"><div class="cp-card p-3"><div class="text-muted small mb-1">Resume Score</div><div class="cp-kpi-value">{{ kpis.resume_score }}<span class="fs-6 text-muted">/100</span></div><div class="small text-muted mt-1"><a href="{{ url_for('resume.upload_resume') }}">Upload / Refresh PDF</a></div></div></div>
+  <div class="col-sm-6 col-xl-3"><div class="cp-card p-3"><div class="text-muted small mb-1">Roadmap Progress</div><div class="cp-kpi-value">{{ kpis.roadmap_pct }}%</div><div class="small text-muted mt-1"><a href="{{ url_for('roadmap.view_roadmap') }}">Open Roadmap</a></div></div></div>
+</div>
+<div class="row g-3 mb-4">
+  <div class="col-lg-7">
+    <div class="cp-card p-4 h-100">
+      <h6 class="fw-bold mb-3">Top Career Suitability Scores</h6>
+      {% if top_recs %}<div style="height:260px;"><canvas id="recChart"></canvas></div>
+      {% else %}<div class="text-center text-muted py-5"><i class="bi bi-bar-chart fs-1 d-block mb-2 opacity-50"></i>Add skills and click <strong>Generate Recommendations</strong> to view your chart.</div>{% endif %}
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="cp-card p-4 h-100">
+      <h6 class="fw-bold mb-3">Skill Category Distribution</h6>
+      {% if student_skills %}<div style="height:260px;"><canvas id="catChart"></canvas></div>
+      {% else %}<div class="text-center text-muted py-5"><i class="bi bi-pie-chart fs-1 d-block mb-2 opacity-50"></i>No skills yet. <a href="{{ url_for('student.profile') }}">Add your skills</a>.</div>{% endif %}
+    </div>
+  </div>
+</div>
+<div class="row g-3">
+  <div class="col-lg-5">
+    <div class="cp-card p-4 h-100">
+      <h6 class="fw-bold mb-3">Getting Started Checklist</h6>
+      <ul class="list-group list-group-flush small">
+        <li class="list-group-item px-0 d-flex justify-content-between"><span><i class="bi {% if checklist.profile_done %}bi-check-circle-fill text-success{% else %}bi-circle text-muted{% endif %} me-2"></i>Complete academic profile</span><a href="{{ url_for('student.profile') }}">Open</a></li>
+        <li class="list-group-item px-0 d-flex justify-content-between"><span><i class="bi {% if checklist.skills_done %}bi-check-circle-fill text-success{% else %}bi-circle text-muted{% endif %} me-2"></i>Add 3+ skills</span><a href="{{ url_for('student.profile') }}">Edit</a></li>
+        <li class="list-group-item px-0 d-flex justify-content-between"><span><i class="bi {% if checklist.resume_done %}bi-check-circle-fill text-success{% else %}bi-circle text-muted{% endif %} me-2"></i>Upload PDF resume</span><a href="{{ url_for('resume.upload_resume') }}">Upload</a></li>
+        <li class="list-group-item px-0 d-flex justify-content-between"><span><i class="bi {% if checklist.recs_done %}bi-check-circle-fill text-success{% else %}bi-circle text-muted{% endif %} me-2"></i>Generate ML matches</span><a href="{{ url_for('career.view_recommendations') }}">View</a></li>
+        <li class="list-group-item px-0 d-flex justify-content-between"><span><i class="bi {% if checklist.roadmap_done %}bi-check-circle-fill text-success{% else %}bi-circle text-muted{% endif %} me-2"></i>Track roadmap progress</span><a href="{{ url_for('roadmap.view_roadmap') }}">Track</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="col-lg-7">
+    <div class="cp-card p-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="fw-bold mb-0">Latest Top Matches</h6>
+        <a href="{{ url_for('career.download_pdf_report') }}" class="btn btn-outline-primary btn-sm"><i class="bi bi-file-earmark-pdf me-1"></i>Export PDF</a>
+      </div>
+      {% if top_recs %}
+      <div class="table-responsive"><table class="table table-hover align-middle small mb-0">
+        <thead class="table-light"><tr><th>Career Role</th><th>Match</th><th>Coverage</th><th>Action</th></tr></thead>
+        <tbody>
+          {% for r in top_recs %}
+          <tr>
+            <td class="fw-semibold">{{ r.title }}<div class="text-muted fw-normal">{{ r.category }}</div></td>
+            <td><span class="badge bg-primary">{{ "%.1f"|format(r.combined_score) }}%</span></td>
+            <td>{{ "%.1f"|format(r.skill_coverage) }}%</td>
+            <td><a href="{{ url_for('career.skill_gap_detail', career_id=r.career_id) }}" class="btn btn-sm btn-outline-secondary">Skill Gap</a></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table></div>
+      {% else %}<p class="text-muted small mb-0">No recommendations generated yet.</p>{% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  const dashData = {{ chart_data | tojson }};
+  renderBarChart("recChart", dashData.rec_labels, dashData.rec_scores, "Suitability (%)", "rgba(79, 70, 229, 0.85)");
+  renderDoughnutChart("catChart", dashData.cat_labels, dashData.cat_counts);
+</script>
+{% endblock %}

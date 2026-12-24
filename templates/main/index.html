@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}CareerPath AI — Intelligent Career Guidance & Skill Gap Analyzer{% endblock %}
+{% block content %}
+<section class="cp-hero p-4 p-md-5 mb-4">
+  <div class="row align-items-center g-4">
+    <div class="col-lg-8">
+      <span class="badge bg-white bg-opacity-25 text-white mb-3 px-3 py-2">BCA Major Project &bull; Flask + MySQL + Machine Learning</span>
+      <h1 class="display-5 fw-bold mb-3">Discover your best-fit tech career &amp; close skill gaps faster.</h1>
+      <p class="lead opacity-90 mb-4">Upload your resume, track your technical skills, get hybrid ML career recommendations (Random Forest + TF-IDF Cosine Similarity), and follow a personalized learning roadmap.</p>
+      <div class="d-flex flex-wrap gap-2">
+        <a href="{{ url_for('auth.register') }}" class="btn btn-light btn-lg fw-semibold text-primary px-4">Create Student Account</a>
+        <a href="{{ url_for('auth.login') }}" class="btn btn-outline-light btn-lg px-4">Sign In</a>
+      </div>
+    </div>
+    <div class="col-lg-4 d-none d-lg-block">
+      <div class="bg-white bg-opacity-10 rounded-4 p-4 border border-white border-opacity-25">
+        <div class="small text-uppercase opacity-75 mb-2">Sample Analysis Output</div>
+        <h5 class="fw-bold mb-1">Data Analyst</h5>
+        <div class="d-flex justify-content-between small mb-1"><span>Suitability Match</span><span>85%</span></div>
+        <div class="progress mb-3" style="height:8px;"><div class="progress-bar bg-warning" style="width:85%"></div></div>
+        <div class="small opacity-75 mb-1">Matched</div>
+        <div class="mb-2"><span class="badge bg-success me-1">Python</span><span class="badge bg-success me-1">SQL</span><span class="badge bg-success">Excel</span></div>
+        <div class="small opacity-75 mb-1">Skills to Learn Next</div>
+        <div><span class="badge bg-light text-dark me-1">Power BI</span><span class="badge bg-light text-dark">Statistics</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+<div class="row g-3 mb-4">
+  <div class="col-md-4"><div class="cp-card p-4 h-100"><div class="fs-3 text-primary mb-2"><i class="bi bi-file-earmark-arrow-up"></i></div><h5 class="fw-bold">1. Analyze Resume</h5><p class="text-muted small mb-0">Upload a PDF resume to extract skills with PyMuPDF and get a transparent 100-point Resume Score with actionable tips.</p></div></div>
+  <div class="col-md-4"><div class="cp-card p-4 h-100"><div class="fs-3 text-primary mb-2"><i class="bi bi-cpu"></i></div><h5 class="fw-bold">2. ML Career Matching</h5><p class="text-muted small mb-0">Combines Random Forest probabilities, TF-IDF cosine similarity, and weighted skill coverage across 12 IT career paths.</p></div></div>
+  <div class="col-md-4"><div class="cp-card p-4 h-100"><div class="fs-3 text-primary mb-2"><i class="bi bi-signpost-2"></i></div><h5 class="fw-bold">3. Skill Gap Roadmap</h5><p class="text-muted small mb-0">See missing core vs. recommended skills, follow free curated resources, and track learning progress over time.</p></div></div>
+</div>
+<div class="cp-card p-3 text-center text-muted small">
+  <i class="bi bi-info-circle me-1"></i>
+  <strong>Note:</strong> Recommendations estimate career suitability based on training data and skill overlap. They provide educational guidance and do not guarantee job placement.
+</div>
+{% endblock %}

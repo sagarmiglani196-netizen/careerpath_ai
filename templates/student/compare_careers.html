@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Compare Careers — CareerPath AI{% endblock %}
+{% block content %}
+<div class="mb-4"><h3 class="fw-bold mb-0">Compare Careers Side by Side</h3><p class="text-muted small mb-0">Compare skill requirements and your current readiness between any two roles.</p></div>
+<form method="get" class="cp-card p-3 mb-4">
+  <div class="row g-2 align-items-end">
+    <div class="col-md-5"><label class="form-label small fw-medium">Career A</label><select name="a" class="form-select">{% for c in careers %}<option value="{{ c.id }}" {% if c.id == id_a %}selected{% endif %}>{{ c.title }}</option>{% endfor %}</select></div>
+    <div class="col-md-5"><label class="form-label small fw-medium">Career B</label><select name="b" class="form-select">{% for c in careers %}<option value="{{ c.id }}" {% if c.id == id_b %}selected{% endif %}>{{ c.title }}</option>{% endfor %}</select></div>
+    <div class="col-md-2"><button type="submit" class="btn btn-primary w-100">Compare</button></div>
+  </div>
+</form>
+<div class="row g-3">
+  {% for comp in [comp_a, comp_b] %}{% if comp %}
+  <div class="col-lg-6"><div class="cp-card p-4 h-100">
+    <div class="d-flex justify-content-between align-items-start mb-2"><div><h5 class="fw-bold mb-0">{{ comp.career.title }}</h5><small class="text-muted">{{ comp.career.category }}</small></div><span class="badge bg-primary fs-6">{{ "%.1f"|format(comp.gap.coverage_score) }}% Ready</span></div>
+    <p class="small text-muted">{{ comp.career.description }}</p>
+    <div class="small mb-3"><strong>Salary:</strong> {{ comp.career.avg_salary_lpa or 'Varies' }} &bull; <strong>Demand:</strong> {{ comp.career.demand_level|title }} &bull; <strong>Core:</strong> {{ comp.gap.core_matched }}/{{ comp.gap.core_total }}</div>
+    <div class="small fw-semibold mb-1 text-success">Matched Skills</div>
+    <div class="d-flex flex-wrap gap-1 mb-3">{% for s in comp.gap.matched %}<span class="badge bg-success-subtle text-success border">{{ s.name }}</span>{% else %}<span class="text-muted small">None yet</span>{% endfor %}</div>
+    <div class="small fw-semibold mb-1 text-danger">Missing Skills</div>
+    <div class="d-flex flex-wrap gap-1 mb-3">{% for m in comp.gap.missing %}<span class="badge bg-danger-subtle text-danger border">{{ m.name }}</span>{% else %}<span class="text-success small">Complete!</span>{% endfor %}</div>
+    <a href="{{ url_for('roadmap.view_roadmap', career_id=comp.career.id) }}" class="btn btn-outline-primary btn-sm">View Roadmap</a>
+  </div></div>
+  {% endif %}{% endfor %}
+</div>
+{% endblock %}

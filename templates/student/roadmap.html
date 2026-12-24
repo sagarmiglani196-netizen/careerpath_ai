@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Learning Roadmap — CareerPath AI{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div><h3 class="fw-bold mb-0">Learning Roadmap: {{ career.title }}</h3><p class="text-muted small mb-0">{{ completed_count }} / {{ skills|length }} skills completed &bull; Average progress: {{ avg_pct }}%</p></div>
+  <form method="get" class="d-flex gap-2">
+    <select class="form-select form-select-sm" onchange="if(this.value) window.location='/student/roadmap/' + this.value;">
+      {% for c in all_careers %}<option value="{{ c.id }}" {% if c.id == career.id %}selected{% endif %}>{{ c.title }}</option>{% endfor %}
+    </select>
+  </form>
+</div>
+<div class="row g-3">
+  {% for sk in skills %}
+  <div class="col-12"><div class="cp-card p-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+      <div>
+        <span class="badge {% if sk.importance == 'core' %}bg-danger{% elif sk.importance == 'recommended' %}bg-warning text-dark{% else %}bg-secondary{% endif %} text-uppercase me-1">{{ sk.importance }}</span>
+        <span class="fw-bold fs-5">{{ sk.name }}</span>
+        <span class="text-muted small ms-2">Target: {{ sk.required_level|title }}</span>
+      </div>
+      {% if sk.student_proficiency %}<span class="badge bg-success-subtle text-success border">Current: {{ sk.student_proficiency|title }}</span>{% else %}<span class="badge bg-light text-muted border">Not in profile yet</span>{% endif %}
+    </div>
+    {% if sk.resources %}
+    <div class="mb-3"><div class="small fw-semibold text-muted mb-1">Recommended Resources</div><div class="d-flex flex-wrap gap-2">
+      {% for r in sk.resources %}<a href="{{ r.url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary btn-sm"><i class="bi bi-box-arrow-up-right me-1"></i>{{ r.title }} <span class="badge bg-light text-dark ms-1">{{ r.provider }}</span></a>{% endfor %}
+    </div></div>
+    {% endif %}
+    <form class="roadmap-progress-form row g-2 align-items-center" data-skill-id="{{ sk.skill_id }}">
+      <div class="col-md-3"><select class="form-select form-select-sm progress-status"><option value="not_started" {% if sk.status == 'not_started' %}selected{% endif %}>Not Started</option><option value="in_progress" {% if sk.status == 'in_progress' %}selected{% endif %}>In Progress</option><option value="completed" {% if sk.status == 'completed' %}selected{% endif %}>Completed</option></select></div>
+      <div class="col-md-3 d-flex align-items-center gap-2"><input type="range" min="0" max="100" step="5" value="{{ sk.percent_complete }}" class="form-range progress-percent mb-0"><span class="small fw-semibold percent-display" style="min-width:38px;">{{ sk.percent_complete }}%</span></div>
+      <div class="col-md-4"><input type="text" class="form-control form-control-sm progress-notes" placeholder="Quick note..." value="{{ sk.notes }}"></div>
+      <div class="col-md-2 d-flex align-items-center"><button type="submit" class="btn btn-primary btn-sm">Save</button><span class="save-feedback"></span></div>
+    </form>
+  </div></div>
+  {% endfor %}
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/roadmap.js') }}"></script>{% endblock %}

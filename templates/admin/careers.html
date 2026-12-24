@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Manage Careers — CareerPath AI{% endblock %}
+{% block content %}
+<h3 class="fw-bold mb-3">Manage Career Roles</h3>
+<div class="row g-4 mb-4">
+  <div class="col-lg-6"><div class="cp-card p-4 h-100"><h6 class="fw-bold mb-3">Add New Career Role</h6>
+    <form method="post" class="row g-2"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="create">
+      <div class="col-md-6"><input type="text" name="title" class="form-control form-control-sm" placeholder="Role title" required></div>
+      <div class="col-md-6"><input type="text" name="category" class="form-control form-control-sm" placeholder="Category" required></div>
+      <div class="col-md-6"><input type="text" name="avg_salary_lpa" class="form-control form-control-sm" placeholder="e.g. 4.0 - 8.0 LPA"></div>
+      <div class="col-md-6"><select name="demand_level" class="form-select form-select-sm"><option value="high">High Demand</option><option value="medium" selected>Medium Demand</option><option value="low">Low Demand</option></select></div>
+      <div class="col-12"><textarea name="description" rows="2" class="form-control form-control-sm" placeholder="Short description" required></textarea></div>
+      <div class="col-12"><button type="submit" class="btn btn-primary btn-sm">Add Career</button></div>
+    </form>
+  </div></div>
+  <div class="col-lg-6"><div class="cp-card p-4 h-100"><h6 class="fw-bold mb-3">Map Skill Requirement to Career</h6>
+    <form method="post" class="row g-2"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="add_skill">
+      <div class="col-md-6"><select name="career_id" class="form-select form-select-sm" required>{% for c in careers %}<option value="{{ c.id }}">{{ c.title }}</option>{% endfor %}</select></div>
+      <div class="col-md-6"><select name="skill_id" class="form-select form-select-sm" required>{% for s in skills %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}</select></div>
+      <div class="col-md-6"><select name="importance" class="form-select form-select-sm"><option value="core">Core (Weight 3)</option><option value="recommended" selected>Recommended (Weight 2)</option><option value="optional">Optional (Weight 1)</option></select></div>
+      <div class="col-md-6"><select name="required_level" class="form-select form-select-sm"><option value="beginner">Beginner</option><option value="intermediate" selected>Intermediate</option><option value="advanced">Advanced</option></select></div>
+      <div class="col-12"><button type="submit" class="btn btn-outline-primary btn-sm">Save Mapping</button></div>
+    </form>
+  </div></div>
+</div>
+<div class="cp-card p-3"><div class="table-responsive"><table class="table table-hover align-middle small mb-0">
+  <thead class="table-light"><tr><th>Title</th><th>Category</th><th>Salary</th><th>Demand</th><th>Mapped Skills</th><th>Status</th><th>Action</th></tr></thead>
+  <tbody>{% for c in careers %}<tr>
+    <td class="fw-semibold">{{ c.title }}</td><td>{{ c.category }}</td><td>{{ c.avg_salary_lpa or '—' }}</td><td class="text-capitalize">{{ c.demand_level }}</td><td>{{ skill_counts.get(c.id, 0) }}</td>
+    <td><span class="badge {% if c.is_active %}bg-success{% else %}bg-secondary{% endif %}">{{ 'Active' if c.is_active else 'Hidden' }}</span></td>
+    <td><form method="post" class="d-inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="toggle"><input type="hidden" name="career_id" value="{{ c.id }}"><button type="submit" class="btn btn-sm btn-outline-secondary">Toggle</button></form></td>
+  </tr>{% endfor %}</tbody>
+</table></div></div>
+{% endblock %}
