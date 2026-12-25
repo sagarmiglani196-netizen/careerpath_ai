@@ -17,6 +17,8 @@ class Config:
     DB_USER = os.getenv("DB_USER", "sagar")
     DB_PASSWORD = os.getenv("DB_PASSWORD", "")
     DB_NAME = os.getenv("DB_NAME", "careerpath_ai")
+    DB_SSL = os.getenv("DB_SSL", "false").strip().lower() in {"1", "true", "yes"}
+    DB_SSL_CA = os.getenv("DB_SSL_CA", "").strip()
 
     # Upload settings
     UPLOAD_FOLDER = str(BASE_DIR / os.getenv("UPLOAD_FOLDER", "uploads"))

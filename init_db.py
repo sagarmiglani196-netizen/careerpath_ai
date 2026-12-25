@@ -52,6 +52,8 @@ def main():
     db_user = os.getenv("DB_USER", "sagar")
     db_password = os.getenv("DB_PASSWORD", "")
     db_name = os.getenv("DB_NAME", "careerpath_ai")
+    db_ssl = os.getenv("DB_SSL", "false").strip().lower() in {"1", "true", "yes"}
+    db_ssl_ca = os.getenv("DB_SSL_CA", "").strip()
 
     admin_name = os.getenv("ADMIN_NAME", "System Admin")
     admin_email = os.getenv("ADMIN_EMAIL", "admin@careerpath.local").strip().lower()
@@ -60,20 +62,45 @@ def main():
     if not db_password:
         print("NOTE: DB_PASSWORD is empty in .env. Edit .env if your MySQL user requires a password.")
 
+    ssl_kwargs = {}
+    if db_ssl:
+        ca_path = db_ssl_ca
+        if not ca_path:
+            try:
+                import certifi
+                ca_path = certifi.where()
+            except ImportError:
+                ca_path = ""
+        if ca_path:
+            ssl_kwargs = {"ssl_ca": ca_path, "ssl_verify_cert": True, "ssl_verify_identity": True}
+        else:
+            ssl_kwargs = {"ssl_disabled": False}
+
     db = None
     cursor = None
     try:
-        db = mysql.connector.connect(
-            host=db_host,
-            port=db_port,
-            user=db_user,
-            password=db_password,
-        )
-        cursor = db.cursor()
-        cursor.execute(
-            f"CREATE DATABASE IF NOT EXISTS `{db_name}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
-        )
-        cursor.execute(f"USE `{db_name}`")
+        conn_kwargs = {
+            "host": db_host,
+            "port": db_port,
+            "user": db_user,
+            "password": db_password,
+            **ssl_kwargs,
+        }
+        try:
+            db = mysql.connector.connect(**conn_kwargs)
+            cursor = db.cursor()
+            cursor.execute(
+                f"CREATE DATABASE IF NOT EXISTS `{db_name}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+            )
+            cursor.execute(f"USE `{db_name}`")
+        except mysql.connector.Error:
+            # Some managed hosts restrict CREATE DATABASE; connect straight to the assigned DB
+            if cursor is not None:
+                cursor.close()
+            if db is not None and db.is_connected():
+                db.close()
+            db = mysql.connector.connect(database=db_name, **conn_kwargs)
+            cursor = db.cursor()
 
         # 1. Create original 9 tables if missing
         tables = [
