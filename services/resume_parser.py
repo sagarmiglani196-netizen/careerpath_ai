@@ -15,7 +15,12 @@ LINK_RE = re.compile(r"(?:github\.com|linkedin\.com|portfolio)", re.IGNORECASE)
 
 EDUCATION_KEYWORDS = [
     "bca", "bachelor of computer applications", "mca", "b.tech", "btech",
-    "b.sc", "bsc", "computer science", "information technology",
+    "b.sc", "bsc", "m.sc", "msc", "m.tech", "mtech",
+    "b.com", "bcom", "m.com", "bba", "mba", "b.pharm", "bpharm", "m.pharm",
+    "b.arch", "llb", "llm", "ba ", "b.a.", "ma ", "b.ed", "diploma",
+    "computer science", "information technology", "mechanical", "civil",
+    "electrical", "electronics", "chemical", "biotechnology", "pharmacy",
+    "commerce", "accounting", "finance", "marketing", "architecture", "law",
     "education", "university", "college", "cgpa", "percentage", "graduation",
 ]
 
@@ -27,7 +32,8 @@ EXPERIENCE_KEYWORDS = [
 
 SECTION_HEADINGS = [
     "summary", "objective", "education", "skills", "technical skills",
-    "projects", "experience", "certifications", "achievements",
+    "core skills", "key skills", "projects", "experience", "certifications",
+    "achievements", "training", "publications",
 ]
 
 

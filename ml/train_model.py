@@ -59,7 +59,9 @@ def main():
     candidates = {
         "Decision Tree": DecisionTreeClassifier(random_state=42),
         "Logistic Regression": LogisticRegression(max_iter=1000, random_state=42),
-        "Random Forest": RandomForestClassifier(n_estimators=200, random_state=42, n_jobs=-1),
+        "Random Forest": RandomForestClassifier(
+            n_estimators=100, max_depth=18, min_samples_leaf=2, random_state=42, n_jobs=-1
+        ),
     }
 
     comparison = {}
@@ -95,7 +97,7 @@ def main():
     tfidf_vectorizer = TfidfVectorizer(ngram_range=(1, 2), stop_words="english")
     career_tfidf_matrix = tfidf_vectorizer.fit_transform(career_docs)
 
-    joblib.dump(rf_model, ARTIFACTS_DIR / "rf_model.pkl")
+    joblib.dump(rf_model, ARTIFACTS_DIR / "rf_model.pkl", compress=3)
     joblib.dump(label_encoder, ARTIFACTS_DIR / "label_encoder.pkl")
     joblib.dump(tfidf_vectorizer, ARTIFACTS_DIR / "tfidf_vectorizer.pkl")
     joblib.dump(career_tfidf_matrix, ARTIFACTS_DIR / "career_tfidf_matrix.pkl")

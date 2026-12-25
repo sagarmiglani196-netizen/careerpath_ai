@@ -8,6 +8,7 @@ from routes.decorators import login_required
 student_bp = Blueprint("student", __name__)
 
 DOMAINS = [
+    # IT & Computer Science
     "Data & Analytics",
     "Software Development",
     "Web Development",
@@ -17,6 +18,21 @@ DOMAINS = [
     "Cloud & DevOps",
     "Cybersecurity",
     "Design & Product",
+    # Core Engineering
+    "Mechanical Engineering",
+    "Civil Engineering",
+    "Electrical Engineering",
+    "Electronics & Communication",
+    "Chemical Engineering",
+    # Business, Healthcare, Law, Creative & Education
+    "Finance & Accounting",
+    "Marketing & Sales",
+    "Human Resources & Management",
+    "Healthcare & Pharma",
+    "Law & Legal",
+    "Media & Creative",
+    "Architecture & Design",
+    "Education & Training",
 ]
 
 
